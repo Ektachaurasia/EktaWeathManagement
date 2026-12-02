@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WealthPulse — Personal Finance & Compound Growth</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-2: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(148, 163, 184, 0.16);
+      --radius: 14px;
+    }
+ 
+    * { box-sizing: border-box; }
+ 
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+ 
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+ 
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+ 
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+ 
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+ 
+    button, .file-label {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+ 
+    button:hover, .file-label:hover {
+      background: #334155;
+    }
+ 
+    button.primary {
+      background: var(--accent);
+      color: #06281e;
+      border-color: transparent;
+    }
+ 
+    button.primary:hover {
+      background: #34d399;
+    }
+ 
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      gap: 18px;
+    }
+ 
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+ 
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+ 
+    .card h2, .card h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+ 
+    .kpi-label {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+ 
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+ 
+    .kpi-sub {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 4px;
+    }
+ 
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+ 
+    .chart-box {
+      width: 100%;
+      min-height: 250px;
+      overflow-x: auto;
+    }
+ 
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+ 
+    input, select {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+    }
+ 
+    .insights {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding-left: 18px;
+      color: #cbd5e1;
+      font-size: 0.92rem;
+    }
+ 
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 360px;
+    }
+ 
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+ 
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+ 
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+    }
+ 
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      background: var(--surface-2);
+      color: var(--accent-2);
+    }
+ 
+    .sim-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+ 
+    .sim-controls label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+ 
+    .danger-btn {
+      padding: 4px 8px;
+      font-size: 0.76rem;
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+ 
+    @media (max-width: 600px) {
+      main { padding: 12px; gap: 14px; }
+      .card { padding: 14px; }
+      .kpi-value { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>WealthPulse</span>
+    </div>
+    <div class="toolbar">
+      <label class="file-label">
+        Import CSV
+        <input type="file" id="csvInput" accept=".csv,text/csv" hidden />
+      </label>
+      <button id="exportJsonBtn">Backup JSON</button>
+      <label class="file-label">
+        Restore JSON
+        <input type="file" id="jsonInput" accept=".json,application/json" hidden />
+      </label>
+      <button id="resetSampleBtn">Reset Sample</button>
+    </div>
+  </header>
+ 
+  <main>
+    <section class="kpis" id="kpiRow"></section>
+ 
+    <section class="card">
+      <h3>Add Transaction</h3>
+      <form id="txForm" class="form-grid">
+        <input type="date" id="txDate" required />
+        <input type="text" id="txDesc" placeholder="Description (e.g., Trader Joe's)" required />
+        <input type="number" step="0.01" id="txAmount" placeholder="Amount (- expense, + income)" required />
+        <select id="txDept"></select>
+        <button type="submit" class="primary">Add Entry</button>
+      </form>
+      <div class="kpi-sub">Tip: Importing a CSV with columns like <em>Date, Description, Amount</em> automatically assigns one of the 8 spending departments.</div>
+    </section>
+ 
+    <section class="grid-2">
+      <div class="card">
+        <h3>Spending by Department</h3>
+        <div id="deptChart" class="chart-box"></div>
+      </div>
+      <div class="card">
+        <h3>Savings & Cashflow Insights</h3>
+        <ul id="insightsList" class="insights"></ul>
+      </div>
+    </section>
+ 
+    <section class="card">
+      <h3>1- to 20-Year Compound Investment Simulator</h3>
+      <div class="sim-controls">
+        <div>
+          <label>Starting Principal ($): <strong id="lblPrincipal"></strong></label>
+          <input type="range" id="simPrincipal" min="0" max="150000" step="1000" value="15000" />
+        </div>
+        <div>
+          <label>Monthly Contribution ($): <strong id="lblMonthly"></strong></label>
+          <input type="range" id="simMonthly" min="0" max="5000" step="50" value="800" />
+        </div>
+        <div>
+          <label>Annual Return (%): <strong id="lblRate"></strong></label>
+          <input type="range" id="simRate" min="1" max="15" step="0.5" value="8" />
+        </div>
+        <div>
+          <label>Horizon (Years): <strong id="lblYears"></strong></label>
+          <input type="range" id="simYears" min="1" max="20" step="1" value="10" />
+        </div>
+      </div>
+      <div id="simSummary" class="kpi-sub" style="margin-bottom: 10px;"></div>
+      <div id="simChart" class="chart-box"></div>
+    </section>
+ 
+    <section class="card">
+      <h3>Transactions</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Description</th>
+              <th>Department</th>
+              <th>Amount</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="txTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+ 
+  <script>
+    const DEPARTMENTS = [
+      "Housing & Utilities",
+      "Groceries & Dining",
+      "Transportation",
+      "Health & Wellness",
+      "Shopping & Lifestyle",
+      "Travel & Recreation",
+      "Bills & Subscriptions",
+      "Income & Savings"
+    ];
+ 
+    const RULES = [
+      { dept: "Groceries & Dining", keys: ["grocery", "groceries", "whole foods", "trader joe", "panera", "domino", "cafe", "restaurant", "dining", "coffee", "chipotle", "food"] },
+      { dept: "Transportation", keys: ["gas", "fuel", "shell", "chevron", "uber", "lyft", "parking", "toll", "auto", "car", "transit", "train", "flight"] },
+      { dept: "Housing & Utilities", keys: ["rent", "mortgage", "electric", "water", "utility", "utilities", "internet", "fiber", "hoa"] },
+      { dept: "Health & Wellness", keys: ["pharmacy", "cvs", "walgreens", "doctor", "dental", "gym", "fitness", "clinic", "health", "wellness"] },
+      { dept: "Shopping & Lifestyle", keys: ["amazon", "target", "walmart", "clothing", "apparel", "shoe", "book", "gift"] },
+      { dept: "Travel & Recreation", keys: ["hotel", "airbnb", "park", "museum", "ticket", "concert", "tour", "resort"] },
+      { dept: "Bills & Subscriptions", keys: ["spotify", "netflix", "icloud", "subscription", "phone", "mobile", "insurance"] },
+      { dept: "Income & Savings", keys: ["salary", "payroll", "paycheck", "dividend", "interest", "deposit", "refund", "bonus"] }
+    ];
+ 
+    const SAMPLE_TX = [
+      { id: 1, date: "2026-11-01", desc: "Monthly Salary Deposit", amount: 5400, dept: "Income & Savings" },
+      { id: 2, date: "2026-11-02", desc: "Apartment Rent & Utilities", amount: -1650, dept: "Housing & Utilities" },
+      { id: 3, date: "2026-11-04", desc: "Whole Foods Market", amount: -148.5, dept: "Groceries & Dining" },
+      { id: 4, date: "2026-11-06", desc: "Fuel & Highway Toll", amount: -62.4, dept: "Transportation" },
+      { id: 5, date: "2026-11-09", desc: "Panera & Coffee", amount: -28.75, dept: "Groceries & Dining" },
+      { id: 6, date: "2026-11-12", desc: "Pharmacy & Supplements", amount: -74.2, dept: "Health & Wellness" },
+      { id: 7, date: "2026-11-15", desc: "Weekend Trail & Park Pass", amount: -45, dept: "Travel & Recreation" },
+      { id: 8, date: "2026-11-18", desc: "Home & Craft Supplies", amount: -89.99, dept: "Shopping & Lifestyle" },
+      { id: 9, date: "2026-11-21", desc: "Streaming & Cloud Plan", amount: -34.99, dept: "Bills & Subscriptions" },
+      { id: 10, date: "2026-11-25", desc: "Index Fund Auto-Transfer", amount: -800, dept: "Income & Savings" }
+    ];
+ 
+    const STORAGE_KEY = "wealthpulse_data_v1";
+    let transactions = loadData();
+ 
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (e) {}
+      return structuredClone(SAMPLE_TX);
+    }
+ 
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+    }
+ 
+    function autoCategorize(desc, amount) {
+      const lower = (desc || "").toLowerCase();
+      for (const rule of RULES) {
+        if (
